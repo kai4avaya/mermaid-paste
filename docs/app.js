@@ -66,11 +66,12 @@ const mermaid = globalThis.mermaid;
 
 // ---- Share links: "#pako:<base64url(deflate(JSON))>", the format mermaid.live uses ----
 
-const toBase64Url = (bytes) => {
+const toBase64 = (bytes) => {
   let s = '';
   for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return btoa(s);
 };
+const toBase64Url = (bytes) => toBase64(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const fromBase64Url = (s) =>
   Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
 const pipe = async (bytes, transform) =>
@@ -254,13 +255,16 @@ function download(blob, name) {
 
 const svgText = () => new XMLSerializer().serializeToString(current.el);
 
-async function pngBlob() {
+async function pngBlob(maxSide = 16000) {
   const img = new Image();
   // A data: URL, because blob: URLs taint the canvas in Chrome when labels are HTML.
-  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgText());
-  await img.decode();
+  await new Promise((ok, fail) => {
+    img.onload = ok; // img.decode() can stall in a background tab
+    img.onerror = () => fail(new Error('Could not draw the diagram'));
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgText());
+  });
   const pad = 16;
-  const scale = Math.min(3, 16000 / Math.max(view.w + pad * 2, view.h + pad * 2));
+  const scale = Math.min(3, maxSide / Math.max(view.w + pad * 2, view.h + pad * 2));
   const canvas = document.createElement('canvas');
   canvas.width = Math.ceil((view.w + pad * 2) * scale);
   canvas.height = Math.ceil((view.h + pad * 2) * scale);
@@ -386,7 +390,88 @@ $('new').onclick = () => {
   code.focus();
 };
 
+// ---- Agent bridge: a local MCP server (mcp/) sends work here. Off until the user turns it on. ----
+
+const BRIDGE = 'http://127.0.0.1:41731';
+const AGENT = STORE + '-agent';
+const clientId = crypto.randomUUID();
+let events = null, retry, agentOn = false;
+
+const post = (path, body = {}) => fetch(`${BRIDGE}${path}?client=${clientId}`, {
+  method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+}).catch(() => {});
+
+function showAgent(state) {
+  $('agent').dataset.state = state;
+  $('agent').textContent = `Agent: ${state}`;
+  $('agent-toggle').textContent = agentOn ? 'Turn off' : 'Turn on';
+  $('agent-status').textContent = {
+    off: 'The connection is off.',
+    waiting: 'On. Waiting for an agent to start the server.',
+    connected: 'Connected. Ask your agent to draw a diagram.'
+  }[state];
+}
+
+function connect() {
+  clearTimeout(retry);
+  events?.close();
+  events = null;
+  if (!agentOn) return showAgent('off');
+  if ($('agent').dataset.state !== 'waiting') showAgent('waiting');
+  const source = events = new EventSource(`${BRIDGE}/events?client=${clientId}`);
+  source.onopen = () => {
+    showAgent('connected');
+    if (document.hasFocus()) post('/active');
+  };
+  source.onmessage = async (e) => {
+    const { request, ...job } = JSON.parse(e.data);
+    post('/result', { request, result: await runJob(job) });
+  };
+  source.onerror = () => {
+    source.close();
+    if (source !== events) return;
+    if ($('agent').dataset.state !== 'waiting') showAgent('waiting');
+    retry = setTimeout(connect, 3000);
+  };
+}
+
+async function runJob({ op, id, code: source, theme, image }) {
+  if (op === 'render') {
+    await setState({ id, code: source, theme });
+    save();
+    toast('Diagram updated by your agent');
+  } else {
+    await render(); // settle any edit still waiting on the typing delay
+  }
+  const error = errorBox.hidden ? null : errorBox.textContent;
+  const result = { id: docId, code: code.value, theme: $('theme').value, error };
+  if (image && current && !error) {
+    try { result.png = toBase64(new Uint8Array(await (await pngBlob(1568)).arrayBuffer())); } catch { /* text result still helps */ }
+  }
+  return result;
+}
+
+function setAgent(on) {
+  agentOn = on;
+  try { on ? localStorage.setItem(AGENT, 'on') : localStorage.removeItem(AGENT); } catch { /* storage blocked */ }
+  try { sessionStorage.removeItem(AGENT); } catch { /* storage blocked */ }
+  connect();
+}
+$('agent').onclick = () => $('agent-dialog').showModal();
+$('agent-toggle').onclick = () => setAgent(!agentOn);
+// With several editors open, the agent draws in the one used last.
+addEventListener('focus', () => {
+  if (events?.readyState === EventSource.OPEN) post('/active');
+  else if (agentOn) connect();
+});
+
 async function load() {
+  // "&agent" is on links the MCP server opens. It connects this tab only and is not remembered.
+  if (/^#agent$|&agent$/.test(location.hash)) {
+    try { sessionStorage.setItem(AGENT, 'on'); } catch { /* storage blocked */ }
+    agentOn = true;
+    history.replaceState(null, '', location.pathname + location.search + location.hash.replace(/^#agent$|&agent$/, ''));
+  }
   if (location.hash.length > 1) {
     const hash = location.hash;
     // The link has been opened; drop it so a reload keeps later edits.
@@ -401,8 +486,10 @@ async function load() {
   try { saved = JSON.parse(localStorage.getItem(STORE)); } catch { /* start fresh */ }
   await setState(typeof saved?.code === 'string' ? saved : { code: EXAMPLES.Flowchart, theme: 'default' });
 }
-addEventListener('hashchange', () => location.hash.length > 1 && load());
+addEventListener('hashchange', () => location.hash.length > 1 && load().then(() => agentOn && !events && connect()));
 listRecent();
+try { agentOn = (localStorage.getItem(AGENT) ?? sessionStorage.getItem(AGENT)) === 'on'; } catch { /* storage blocked */ }
 await load();
+connect();
 code.focus();
 code.select();

@@ -17,7 +17,17 @@ h1 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 16px; f
 .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 label { display: flex; align-items: center; gap: 6px; color: var(--muted); }
 button, select { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; cursor: pointer; }
-#recent { width: 9rem; }
+header a { color: var(--muted); }
+#agent::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: #8b93a3; }
+#agent[data-state=waiting]::before { background: #d99a00; }
+#agent[data-state=connected]::before { background: #1f9d55; }
+dialog { max-width: 30rem; padding: 20px 24px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text); }
+dialog::backdrop { background: rgb(0 0 0 / .4); }
+dialog h2 { margin: 0 0 8px; font-size: 17px; }
+dialog ol { padding-left: 1.2rem; }
+dialog a { color: inherit; }
+dialog form { display: flex; gap: 8px; }
+#recent, #example { width: 7rem; }
 button:hover:not(:disabled), select:hover { border-color: var(--muted); }
 button:disabled, select:disabled { opacity: .5; cursor: default; }
 button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }

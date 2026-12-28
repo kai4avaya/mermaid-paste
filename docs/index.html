@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src http://127.0.0.1:41731; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Mermaid Paste</title>
 <link rel="icon" type="image/png" href="icons/icon-48.png">
@@ -34,6 +34,8 @@
     <button id="png">Save PNG</button>
     <button id="svg">Save SVG</button>
     <button id="share" class="primary">Copy link</button>
+    <button id="agent" data-state="off">Agent: off</button>
+    <a href="https://github.com/kai4avaya/mermaid-paste" target="_blank" rel="noopener">Source</a>
   </div>
 </header>
 <main id="main">
@@ -52,6 +54,19 @@
     </div>
   </section>
 </main>
+<dialog id="agent-dialog" aria-labelledby="agent-title">
+  <h2 id="agent-title">Connect an AI agent</h2>
+  <p>An MCP agent on this computer, such as Claude Code, can draw in this editor and read the diagram you have open. The link between them stays on this computer, but your agent may send diagrams to its AI provider.</p>
+  <ol>
+    <li>Add the Mermaid Paste server to your agent. <a href="https://github.com/kai4avaya/mermaid-paste#connect-an-mcp-agent" target="_blank" rel="noopener">Setup steps</a></li>
+    <li>Turn on the connection here. If your browser asks about access to this device or local network, allow it.</li>
+  </ol>
+  <p id="agent-status" role="status"></p>
+  <form method="dialog">
+    <button id="agent-toggle" type="button" class="primary">Turn on</button>
+    <button>Close</button>
+  </form>
+</dialog>
 <div id="toast" role="status"></div>
 </body>
 </html>
