@@ -1,0 +1,16 @@
+{
+  "name": "mermaid-paste",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Paste a Mermaid diagram, see it rendered. Firefox and Chrome extension plus a GitHub Pages editor.",
+  "license": "MIT",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "lint": "web-ext lint --source-dir dist/firefox"
+  },
+  "devDependencies": {
+    "mermaid": "^13.0.0",
+    "web-ext": "^10.10.0"
+  }
+}

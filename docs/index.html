@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Mermaid Paste</title>
+<link rel="icon" type="image/png" href="icons/icon-48.png">
+<link rel="stylesheet" href="style.css">
+<script src="vendor/mermaid.min.js" defer></script>
+<script src="app.js" type="module"></script>
+</head>
+<body>
+<header>
+  <h1><img src="icons/icon-48.png" alt="" width="22" height="22">Mermaid Paste</h1>
+  <div class="controls">
+    <button id="new">New</button>
+    <label>Recent
+      <select id="recent"></select>
+    </label>
+    <label>Example
+      <select id="example"><option value="">Choose…</option></select>
+    </label>
+    <label>Theme
+      <select id="theme">
+        <option value="default">Default</option>
+        <option value="neutral">Neutral</option>
+        <option value="dark">Dark</option>
+        <option value="forest">Forest</option>
+        <option value="base">Base</option>
+      </select>
+    </label>
+    <button id="png">Save PNG</button>
+    <button id="svg">Save SVG</button>
+    <button id="share" class="primary">Copy link</button>
+  </div>
+</header>
+<main id="main">
+  <section class="editor" aria-label="Diagram code">
+    <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Mermaid code" placeholder="Paste Mermaid code here"></textarea>
+    <pre id="error" role="alert" hidden></pre>
+  </section>
+  <div id="split" role="separator" aria-orientation="vertical" aria-label="Resize editor" tabindex="0"></div>
+  <section class="preview" id="preview" aria-label="Rendered diagram">
+    <div id="stage"></div>
+    <p id="empty" hidden>Your diagram will appear here.</p>
+    <div class="zoom">
+      <button id="zoom-out" aria-label="Zoom out">−</button>
+      <button id="zoom-fit">Fit</button>
+      <button id="zoom-in" aria-label="Zoom in">+</button>
+    </div>
+  </section>
+</main>
+<div id="toast" role="status"></div>
+</body>
+</html>

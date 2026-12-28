@@ -1,0 +1,9 @@
+{
+  "manifest_version": 3,
+  "name": "Mermaid Paste",
+  "description": "Paste a Mermaid diagram and see it rendered. Works offline.",
+  "homepage_url": "https://github.com/kai4avaya/mermaid-paste",
+  "icons": { "16": "app/icons/icon-16.png", "48": "app/icons/icon-48.png", "128": "app/icons/icon-128.png" },
+  "action": { "default_title": "Open Mermaid Paste", "default_icon": { "16": "app/icons/icon-16.png", "48": "app/icons/icon-48.png" } },
+  "permissions": ["contextMenus", "activeTab", "scripting"]
+}
