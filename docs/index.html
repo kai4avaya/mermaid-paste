@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src http://127.0.0.1:41731; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cube.kaik.space https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src http://127.0.0.1:41731 https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://analytics.google.com https://www.google.com https://stats.g.doubleclick.net; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Mermaid Paste</title>
 <link rel="icon" type="image/png" href="icons/icon-48.png">
 <link rel="stylesheet" href="style.css">
 <script src="vendor/mermaid.min.js" defer></script>
 <script src="app.js" type="module"></script>
+<script defer src="https://cube.kaik.space/analytics.js"></script>
 </head>
 <body>
 <header>

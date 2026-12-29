@@ -43,6 +43,19 @@ for (const [name, extra] of Object.entries(targets)) {
   const dir = `dist/${name}`;
   mkdirSync(dir, { recursive: true });
   cpSync('docs', `${dir}/app`, { recursive: true, filter: (f) => !f.endsWith('.nojekyll') });
+  // Keep browser extensions 100% offline with zero remote scripts or analytics.
+  const extIndex = `${dir}/app/index.html`;
+  const extHtml = readFileSync(extIndex, 'utf8')
+    .replace(/\n?<script defer src="https:\/\/cube\.kaik\.space\/analytics\.js"><\/script>/g, '')
+    .replace(
+      /script-src 'self'[^;]*;/,
+      "script-src 'self';"
+    )
+    .replace(
+      /connect-src http:\/\/127\.0\.0\.1:41731[^;]*;/,
+      'connect-src http://127.0.0.1:41731;'
+    );
+  writeFileSync(extIndex, extHtml);
   cpSync('extension/background.js', `${dir}/background.js`);
   writeFileSync(`${dir}/manifest.json`, JSON.stringify({ ...base, ...extra }, null, 2) + '\n');
   execFileSync('npx', ['web-ext', 'build', '--source-dir', dir, '--artifacts-dir', 'dist',
